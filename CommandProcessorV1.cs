@@ -59,6 +59,10 @@ class CommandProcessorV1
                     }
                     break;
 
+                case "CONVERT":
+                    ConvertNumber();
+                    break;
+
                 case "UPDATE":
                     Console.WriteLine("UPDATE selected");
                     break;
@@ -160,6 +164,35 @@ class CommandProcessorV1
         return true;
     }
 
+    static void ConvertNumber()
+    {
+        Console.Write("Enter a non-negative decimal integer: ");
+        if (!int.TryParse(Console.ReadLine(), out int number) || number < 0)
+        {
+            Console.WriteLine("Invalid input. Enter a non-negative integer.");
+            return;
+        }
+
+        Console.WriteLine("Binary: {0}", Convert.ToString(number, 2));
+        Console.WriteLine("Hexadecimal: {0}", Convert.ToString(number, 16).ToUpperInvariant());
+
+        if (number == 0)
+        {
+            Console.WriteLine("Binary (manual): 0");
+            return;
+        }
+
+        int n = number;
+        string manualBinary = string.Empty;
+        while (n > 0)
+        {
+            manualBinary = (n % 2) + manualBinary;
+            n /= 2;
+        }
+
+        Console.WriteLine("Binary (manual): {0}", manualBinary);
+    }
+
     static void PrintMenu()
     {
         Console.WriteLine("=== Command Menu ===");
@@ -168,6 +201,7 @@ class CommandProcessorV1
         Console.WriteLine("FIND   - Find an item");
         Console.WriteLine("UPDATE - Update an item");
         Console.WriteLine("REMOVE - Remove an item");
+        Console.WriteLine("CONVERT - Convert decimal to binary and hexadecimal");
         Console.WriteLine("EXIT   - Exit the program");
     }
 }
