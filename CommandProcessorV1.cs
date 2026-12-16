@@ -32,6 +32,20 @@ class CommandProcessorV1
                     ListProducts(names, prices, quantities, itemCount);
                     break;
 
+                case "FIND":
+                    Console.Write("Enter product name to find: ");
+                    string searchName = Console.ReadLine() ?? string.Empty;
+                    int foundIndex = FindProduct(names, itemCount, searchName);
+                    if (foundIndex == -1)
+                    {
+                        Console.WriteLine("Product not found");
+                    }
+                    else
+                    {
+                        Console.WriteLine("{0,-20} {1,6} {2,10:F2}", names[foundIndex], quantities[foundIndex], prices[foundIndex]);
+                    }
+                    break;
+
                 case "UPDATE":
                     Console.WriteLine("UPDATE selected");
                     break;
@@ -102,11 +116,25 @@ class CommandProcessorV1
         }
     }
 
+    static int FindProduct(string[] names, int count, string searchName)
+    {
+        for (int i = 0; i < count; i++)
+        {
+            if (string.Equals(names[i], searchName, StringComparison.OrdinalIgnoreCase))
+            {
+                return i;
+            }
+        }
+
+        return -1;
+    }
+
     static void PrintMenu()
     {
         Console.WriteLine("=== Command Menu ===");
         Console.WriteLine("ADD    - Add an item");
         Console.WriteLine("LIST   - List items");
+        Console.WriteLine("FIND   - Find an item");
         Console.WriteLine("UPDATE - Update an item");
         Console.WriteLine("DELETE - Delete an item");
         Console.WriteLine("EXIT   - Exit the program");
