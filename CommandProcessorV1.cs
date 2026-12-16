@@ -1,0 +1,100 @@
+using System;
+
+class CommandProcessorV1
+{
+    // Project Scaffold & Main Command Router
+   // What to build: Set up CommandProcessorV1.cs, initialize the parallel arrays (capacity = 20) and 
+   // itemCount = 0, write PrintMenu(), and build the do-while or while loop with a switch (command) router that prints 
+   // placeholder messages ("ADD selected", etc.) and handles EXIT and default (invalid command).
+    const int capacity = 20;
+    const int capacity = 20;
+    static string[] names = new string[capacity];
+    static decimal[] prices = new decimal[capacity];
+    static int[] quantities = new int[capacity];
+    static int itemCount = 0;
+
+    static void Main()
+    {
+        string command;
+
+        do
+        {
+            PrintMenu();
+            Console.Write("Enter a command: ");
+            command = (Console.ReadLine() ?? string.Empty).Trim().ToUpperInvariant();
+
+            switch (command)
+            {
+                case "ADD":
+                    AddProduct(names, prices, quantities, ref itemCount);
+                    break;
+
+                case "LIST":
+                    Console.WriteLine("LIST selected");
+                    break;
+
+                case "UPDATE":
+                    Console.WriteLine("UPDATE selected");
+                    break;
+
+                case "DELETE":
+                    Console.WriteLine("DELETE selected");
+                    break;
+
+                case "EXIT":
+                    Console.WriteLine("Exiting program.");
+                    break;
+
+                default:
+                    Console.WriteLine("Invalid command. Please try again.");
+                    break;
+            }
+
+            Console.WriteLine();
+        }
+        while (command != "EXIT");
+    }
+
+    static void AddProduct(string[] names, decimal[] prices, int[] quantities, ref int count)
+    {
+        if (count >= names.Length)
+        {
+            Console.WriteLine("Capacity is full. Cannot add another product.");
+            return;
+        }
+
+        Console.Write("Enter product name: ");
+        string name = Console.ReadLine() ?? string.Empty;
+
+        Console.Write("Enter product price: ");
+        if (!decimal.TryParse(Console.ReadLine(), out decimal price))
+        {
+            Console.WriteLine("Invalid price.");
+            return;
+        }
+
+        Console.Write("Enter product quantity: ");
+        if (!int.TryParse(Console.ReadLine(), out int quantity))
+        {
+            Console.WriteLine("Invalid quantity.");
+            return;
+        }
+
+        names[count] = name;
+        prices[count] = price;
+        quantities[count] = quantity;
+        count++;
+
+        Console.WriteLine("Product added successfully.");
+    }
+
+    static void PrintMenu()
+    {
+        Console.WriteLine("=== Command Menu ===");
+        Console.WriteLine("ADD    - Add an item");
+        Console.WriteLine("LIST   - List items");
+        Console.WriteLine("UPDATE - Update an item");
+        Console.WriteLine("DELETE - Delete an item");
+        Console.WriteLine("EXIT   - Exit the program");
+    }
+}
