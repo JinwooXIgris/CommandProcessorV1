@@ -46,12 +46,21 @@ class CommandProcessorV1
                     }
                     break;
 
-                case "UPDATE":
-                    Console.WriteLine("UPDATE selected");
+                case "REMOVE":
+                    Console.Write("Enter product name to remove: ");
+                    string removeName = Console.ReadLine() ?? string.Empty;
+                    if (RemoveProduct(names, prices, quantities, ref itemCount, removeName))
+                    {
+                        Console.WriteLine("Product removed successfully.");
+                    }
+                    else
+                    {
+                        Console.WriteLine("Product not found");
+                    }
                     break;
 
-                case "DELETE":
-                    Console.WriteLine("DELETE selected");
+                case "UPDATE":
+                    Console.WriteLine("UPDATE selected");
                     break;
 
                 case "EXIT":
@@ -129,6 +138,28 @@ class CommandProcessorV1
         return -1;
     }
 
+    static bool RemoveProduct(string[] names, decimal[] prices, int[] quantities, ref int count, string searchName)
+    {
+        int foundIndex = FindProduct(names, count, searchName);
+        if (foundIndex == -1)
+        {
+            return false;
+        }
+
+        for (int i = foundIndex; i < count - 1; i++)
+        {
+            names[i] = names[i + 1];
+            prices[i] = prices[i + 1];
+            quantities[i] = quantities[i + 1];
+        }
+
+        count--;
+        names[count] = string.Empty;
+        prices[count] = 0;
+        quantities[count] = 0;
+        return true;
+    }
+
     static void PrintMenu()
     {
         Console.WriteLine("=== Command Menu ===");
@@ -136,7 +167,7 @@ class CommandProcessorV1
         Console.WriteLine("LIST   - List items");
         Console.WriteLine("FIND   - Find an item");
         Console.WriteLine("UPDATE - Update an item");
-        Console.WriteLine("DELETE - Delete an item");
+        Console.WriteLine("REMOVE - Remove an item");
         Console.WriteLine("EXIT   - Exit the program");
     }
 }
