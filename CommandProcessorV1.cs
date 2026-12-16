@@ -97,6 +97,11 @@ class CommandProcessorV1
 
         Console.Write("Enter product name: ");
         string name = Console.ReadLine() ?? string.Empty;
+        if (FindProduct(names, count, name) != -1)
+        {
+            Console.WriteLine("Product already exists. Use UPDATE to modify it.");
+            return;
+        }
 
         Console.Write("Enter product price: ");
         if (!decimal.TryParse(Console.ReadLine(), out decimal price))
