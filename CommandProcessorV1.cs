@@ -7,7 +7,6 @@ class CommandProcessorV1
    // itemCount = 0, write PrintMenu(), and build the do-while or while loop with a switch (command) router that prints 
    // placeholder messages ("ADD selected", etc.) and handles EXIT and default (invalid command).
     const int capacity = 20;
-    const int capacity = 20;
     static string[] names = new string[capacity];
     static decimal[] prices = new decimal[capacity];
     static int[] quantities = new int[capacity];
@@ -30,7 +29,7 @@ class CommandProcessorV1
                     break;
 
                 case "LIST":
-                    Console.WriteLine("LIST selected");
+                    ListProducts(names, prices, quantities, itemCount);
                     break;
 
                 case "UPDATE":
@@ -86,6 +85,21 @@ class CommandProcessorV1
         count++;
 
         Console.WriteLine("Product added successfully.");
+    }
+
+    static void ListProducts(string[] names, decimal[] prices, int[] quantities, int count)
+    {
+        if (count == 0)
+        {
+            Console.WriteLine("No products to display.");
+            return;
+        }
+
+        Console.WriteLine("{0,-20} {1,6} {2,10}", "Name", "Quantity", "Price");
+        for (int i = 0; i < count; i++)
+        {
+            Console.WriteLine("{0,-20} {1,6} {2,10:F2}", names[i], quantities[i], prices[i]);
+        }
     }
 
     static void PrintMenu()
