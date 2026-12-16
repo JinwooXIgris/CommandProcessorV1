@@ -7,6 +7,8 @@ class CommandProcessorV1
    // itemCount = 0, write PrintMenu(), and build the do-while or while loop with a switch (command) router that prints 
    // placeholder messages ("ADD selected", etc.) and handles EXIT and default (invalid command).
     const int capacity = 20;
+    const decimal discountPercent = 8.50m;
+    const decimal taxRate = 14.50m;
     static string[] names = new string[capacity];
     static decimal[] prices = new decimal[capacity];
     static int[] quantities = new int[capacity];
@@ -61,6 +63,10 @@ class CommandProcessorV1
 
                 case "CONVERT":
                     ConvertNumber();
+                    break;
+
+                case "TOTAL":
+                    PrintOrderTotal(names, prices, quantities, itemCount);
                     break;
 
                 case "UPDATE":
@@ -193,6 +199,46 @@ class CommandProcessorV1
         Console.WriteLine("Binary (manual): {0}", manualBinary);
     }
 
+    static decimal CalculateOrderTotal(decimal[] prices, int[] quantities, int count,
+        out decimal subtotal, out decimal discountAmount, out decimal taxAmount)
+    {
+        subtotal = 0m;
+        for (int i = 0; i < count; i++)
+        {
+            subtotal += prices[i] * quantities[i];
+        }
+
+        discountAmount = subtotal * (discountPercent / 100m);
+        decimal discountedSubtotal = subtotal - discountAmount;
+        taxAmount = discountedSubtotal * (taxRate / 100m);
+        return discountedSubtotal + taxAmount;
+    }
+
+    static void PrintOrderTotal(string[] names, decimal[] prices, int[] quantities, int count)
+    {
+        Console.WriteLine("              ORDER RECEIPT                ");
+        Console.WriteLine("{0,-20} {1,6} {2,10} {3,12}", "Item", "Qty", "Price", "Total");
+        Console.WriteLine("----------------------------------------------------");
+
+        for (int i = 0; i < count; i++)
+        {
+            decimal lineTotal = prices[i] * quantities[i];
+            Console.WriteLine("{0,-20} {1,6} {2,10:C2} {3,12:C2}",
+                names[i], quantities[i], prices[i], lineTotal);
+        }
+
+        decimal finalTotal = CalculateOrderTotal(prices, quantities, count,
+            out decimal subtotal, out decimal discountAmount, out decimal taxAmount);
+
+        Console.WriteLine("----------------------------------------------------");
+        Console.WriteLine("{0,-38} {1,12:C2}", "Subtotal:", subtotal);
+        Console.WriteLine("{0,-38} {1,12:C2}", string.Format("Discount ({0}%):", discountPercent), -discountAmount);
+        Console.WriteLine("{0,-38} {1,12:C2}", string.Format("Tax ({0}%):", taxRate), taxAmount);
+        Console.WriteLine("====================================================");
+        Console.WriteLine("{0,-38} {1,12:C2}", "FINAL TOTAL:", finalTotal);
+        Console.WriteLine("====================================================");
+    }
+
     static void PrintMenu()
     {
         Console.WriteLine("=== Command Menu ===");
@@ -202,6 +248,7 @@ class CommandProcessorV1
         Console.WriteLine("UPDATE - Update an item");
         Console.WriteLine("REMOVE - Remove an item");
         Console.WriteLine("CONVERT - Convert decimal to binary and hexadecimal");
+        Console.WriteLine("TOTAL  - Print order receipt and total");
         Console.WriteLine("EXIT   - Exit the program");
     }
 }
