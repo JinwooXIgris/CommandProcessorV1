@@ -70,7 +70,7 @@ class CommandProcessorV1
                     break;
 
                 case "UPDATE":
-                    Console.WriteLine("UPDATE selected");
+                    UpdateProduct(names, prices, quantities, itemCount);
                     break;
 
                 case "EXIT":
@@ -146,6 +146,37 @@ class CommandProcessorV1
         }
 
         return -1;
+    }
+
+    static void UpdateProduct(string[] names, decimal[] prices, int[] quantities, int count)
+    {
+        Console.Write("Enter product name to update: ");
+        string searchTerm = Console.ReadLine() ?? string.Empty;
+        int foundIndex = FindProduct(names, count, searchTerm);
+
+        if (foundIndex == -1)
+        {
+            Console.WriteLine("Product not found");
+            return;
+        }
+
+        Console.Write("Enter new product price: ");
+        if (!decimal.TryParse(Console.ReadLine(), out decimal updatedPrice))
+        {
+            Console.WriteLine("Invalid price.");
+            return;
+        }
+
+        Console.Write("Enter new product quantity: ");
+        if (!int.TryParse(Console.ReadLine(), out int updatedQuantity))
+        {
+            Console.WriteLine("Invalid quantity.");
+            return;
+        }
+
+        prices[foundIndex] = updatedPrice;
+        quantities[foundIndex] = updatedQuantity;
+        Console.WriteLine("Product updated successfully.");
     }
 
     static bool RemoveProduct(string[] names, decimal[] prices, int[] quantities, ref int count, string searchName)
