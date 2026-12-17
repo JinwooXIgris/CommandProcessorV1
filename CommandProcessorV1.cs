@@ -2,13 +2,12 @@ using System;
 
 class CommandProcessorV1
 {
-    // Project Scaffold & Main Command Router
-   // What to build: Set up CommandProcessorV1.cs, initialize the parallel arrays (capacity = 20) and 
-   // itemCount = 0, write PrintMenu(), and build the do-while or while loop with a switch (command) router that prints 
-   // placeholder messages ("ADD selected", etc.) and handles EXIT and default (invalid command).
+    // Product inventory settings
     const int capacity = 20;
     const decimal discountPercent = 8.50m;
     const decimal taxRate = 14.50m;
+
+    // Parallel arrays for storing product details
     static string[] names = new string[capacity];
     static decimal[] prices = new decimal[capacity];
     static int[] quantities = new int[capacity];
@@ -16,10 +15,12 @@ class CommandProcessorV1
 
     static void Main()
     {
+        // Main command router
         string command;
 
         do
         {
+            // Menu and command input
             PrintMenu();
             Console.Write("Enter a command: ");
             command = (Console.ReadLine() ?? string.Empty).Trim().ToUpperInvariant();
@@ -35,6 +36,7 @@ class CommandProcessorV1
                     break;
 
                 case "FIND":
+                    // Prompt for the product name and search the inventory
                     Console.Write("Enter product name to find: ");
                     string searchName = Console.ReadLine() ?? string.Empty;
                     int foundIndex = FindProduct(names, itemCount, searchName);
@@ -49,6 +51,7 @@ class CommandProcessorV1
                     break;
 
                 case "REMOVE":
+                    // Prompt for the product name and remove it if found
                     Console.Write("Enter product name to remove: ");
                     string removeName = Console.ReadLine() ?? string.Empty;
                     if (RemoveProduct(names, prices, quantities, ref itemCount, removeName))
@@ -89,6 +92,7 @@ class CommandProcessorV1
 
     static void AddProduct(string[] names, decimal[] prices, int[] quantities, ref int count)
     {
+        // Check whether the inventory is full
         if (count >= names.Length)
         {
             Console.WriteLine("Capacity is full. Cannot add another product.");
@@ -97,6 +101,8 @@ class CommandProcessorV1
 
         Console.Write("Enter product name: ");
         string name = Console.ReadLine() ?? string.Empty;
+
+        // Prevent duplicate product entries
         if (FindProduct(names, count, name) != -1)
         {
             Console.WriteLine("Product already exists. Use UPDATE to modify it.");
@@ -117,6 +123,7 @@ class CommandProcessorV1
             return;
         }
 
+        // Store the product in the parallel arrays
         names[count] = name;
         prices[count] = price;
         quantities[count] = quantity;
@@ -127,13 +134,17 @@ class CommandProcessorV1
 
     static void ListProducts(string[] names, decimal[] prices, int[] quantities, int count)
     {
+        // Handle an empty inventory
         if (count == 0)
         {
             Console.WriteLine("No products to display.");
             return;
         }
 
+        // Header row: Name (left 20), Quantity (right 6), Price (right 10)
         Console.WriteLine("{0,-20} {1,6} {2,10}", "Name", "Quantity", "Price");
+
+        // Loop through each product and display its details
         for (int i = 0; i < count; i++)
         {
             Console.WriteLine("{0,-20} {1,6} {2,10:F2}", names[i], quantities[i], prices[i]);
@@ -142,6 +153,7 @@ class CommandProcessorV1
 
     static int FindProduct(string[] names, int count, string searchName)
     {
+        // Search for a product by name
         for (int i = 0; i < count; i++)
         {
             if (string.Equals(names[i], searchName, StringComparison.OrdinalIgnoreCase))
@@ -179,6 +191,7 @@ class CommandProcessorV1
             return;
         }
 
+        // Update the existing array entries
         prices[foundIndex] = updatedPrice;
         quantities[foundIndex] = updatedQuantity;
         Console.WriteLine("Product updated successfully.");
@@ -192,6 +205,7 @@ class CommandProcessorV1
             return false;
         }
 
+        // Shift each following array element one position to the left
         for (int i = foundIndex; i < count - 1; i++)
         {
             names[i] = names[i + 1];
@@ -199,6 +213,7 @@ class CommandProcessorV1
             quantities[i] = quantities[i + 1];
         }
 
+        // Clear the trailing slot and update the item count
         count--;
         names[count] = string.Empty;
         prices[count] = 0;
@@ -215,9 +230,11 @@ class CommandProcessorV1
             return;
         }
 
+        // Built-in numeral conversion
         Console.WriteLine("Binary: {0}", Convert.ToString(number, 2));
         Console.WriteLine("Hexadecimal: {0}", Convert.ToString(number, 16).ToUpperInvariant());
 
+        // Manual binary conversion using remainders
         if (number == 0)
         {
             Console.WriteLine("Binary (manual): 0");
@@ -238,24 +255,30 @@ class CommandProcessorV1
     static decimal CalculateOrderTotal(decimal[] prices, int[] quantities, int count,
         out decimal subtotal, out decimal discountAmount, out decimal taxAmount)
     {
+        // Calculate the subtotal before discount and tax
         subtotal = 0m;
         for (int i = 0; i < count; i++)
         {
             subtotal += prices[i] * quantities[i];
         }
 
+        // Dealing with the discount
         discountAmount = subtotal * (discountPercent / 100m);
         decimal discountedSubtotal = subtotal - discountAmount;
+
+        // Tax rate and final amount
         taxAmount = discountedSubtotal * (taxRate / 100m);
         return discountedSubtotal + taxAmount;
     }
 
     static void PrintOrderTotal(string[] names, decimal[] prices, int[] quantities, int count)
     {
+        // Print the receipt header
         Console.WriteLine("              ORDER RECEIPT                ");
         Console.WriteLine("{0,-20} {1,6} {2,10} {3,12}", "Item", "Qty", "Price", "Total");
         Console.WriteLine("----------------------------------------------------");
 
+        // List each product and calculate its line total
         for (int i = 0; i < count; i++)
         {
             decimal lineTotal = prices[i] * quantities[i];
@@ -267,6 +290,8 @@ class CommandProcessorV1
             out decimal subtotal, out decimal discountAmount, out decimal taxAmount);
 
         Console.WriteLine("----------------------------------------------------");
+
+        // Summary rows: Label takes 38 chars and amount takes right-aligned 12 chars
         Console.WriteLine("{0,-38} {1,12:C2}", "Subtotal:", subtotal);
         Console.WriteLine("{0,-38} {1,12:C2}", string.Format("Discount ({0}%):", discountPercent), -discountAmount);
         Console.WriteLine("{0,-38} {1,12:C2}", string.Format("Tax ({0}%):", taxRate), taxAmount);
@@ -277,6 +302,7 @@ class CommandProcessorV1
 
     static void PrintMenu()
     {
+        // Command menu
         Console.WriteLine("=== Command Menu ===");
         Console.WriteLine("ADD    - Add an item");
         Console.WriteLine("LIST   - List items");
